@@ -43,3 +43,32 @@ modal.addEventListener('click', function(e) {
         modal.classList.remove('flex');
     }
 });
+
+async function processarPagamento(metodo) {
+    const plano = selectPlano.value;
+    const botoes = modal.querySelectorAll('button');
+    botoes.forEach(btn => btn.disabled = true);
+
+    try {
+        const response = await fetch('/.netlify/functions/create-checkout', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ plano, metodo })
+        });
+
+        const data = await response.json();
+
+        if (data.url) {
+            window.location.href = data.url;
+        } else {
+            alert('Erro ao processar pagamento: ' + (data.error || 'Tente novamente'));
+            botoes.forEach(btn => btn.disabled = false);
+        }
+    } catch (error) {
+        alert('Erro de conexão. Tente novamente.');
+        botoes.forEach(btn => btn.disabled = false);
+    }
+}
+
+document.getElementById('btnPix').addEventListener('click', () => processarPagamento('pix'));
+document.getElementById('btnCartao').addEventListener('click', () => processarPagamento('card'));

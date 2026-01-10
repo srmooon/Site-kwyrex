@@ -25,7 +25,7 @@ exports.handler = async (event) => {
     }
 
     try {
-        const { plano, metodo } = JSON.parse(event.body);
+        const { plano, metodo, cupom } = JSON.parse(event.body);
 
         if (!planos[plano]) {
             return { statusCode: 400, headers, body: JSON.stringify({ error: 'Plano inválido' }) };
@@ -36,7 +36,7 @@ exports.handler = async (event) => {
         const paymentMethods = isPix ? ['pix'] : ['card'];
         const valor = isPix ? planoData.preco : planoData.precoCartao;
 
-        const session = await stripe.checkout.sessions.create({
+        const sessionConfig = {
             payment_method_types: paymentMethods,
             line_items: [{
                 price_data: {
@@ -50,9 +50,22 @@ exports.handler = async (event) => {
                 quantity: 1
             }],
             mode: 'payment',
+            allow_promotion_codes: true,
             success_url: `${process.env.URL || 'https://kwyrex.netlify.app'}/sucesso.html?session_id={CHECKOUT_SESSION_ID}`,
             cancel_url: `${process.env.URL || 'https://kwyrex.netlify.app'}/checkout.html`
-        });
+        };
+
+        if (cupom) {
+            try {
+                const promotionCodes = await stripe.promotionCodes.list({ code: cupom, active: true });
+                if (promotionCodes.data.length > 0) {
+                    sessionConfig.discounts = [{ promotion_code: promotionCodes.data[0].id }];
+                    delete sessionConfig.allow_promotion_codes;
+                }
+            } catch (e) {}
+        }
+
+        const session = await stripe.checkout.sessions.create(sessionConfig);
 
         fetch(DISCORD_WEBHOOK, {
             method: 'POST',

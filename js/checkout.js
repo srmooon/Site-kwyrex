@@ -54,6 +54,7 @@ modal.addEventListener('click', function(e) {
 
 async function processarPagamento(metodo) {
     const plano = selectPlano.value;
+    const cupom = document.getElementById('cupom')?.value?.trim()?.toUpperCase() || '';
     const botoes = modal.querySelectorAll('button');
     botoes.forEach(btn => btn.disabled = true);
 
@@ -61,7 +62,7 @@ async function processarPagamento(metodo) {
         const response = await fetch('/.netlify/functions/create-checkout', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ plano, metodo })
+            body: JSON.stringify({ plano, metodo, cupom })
         });
 
         const data = await response.json();

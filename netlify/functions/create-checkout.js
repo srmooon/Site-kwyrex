@@ -1,5 +1,7 @@
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 
+const DISCORD_WEBHOOK = 'https://discord.com/api/webhooks/1459393001284435979/NCHemgTcbTjPKlfz1blG_xwEzMKRDv3ngnzO5YkAtQEb21beobL3vCoCVe2BMoDiKa5g';
+
 const planos = {
     mensal: { nome: 'Kwyrex Mensal', preco: 999, precoCartao: 1049 },
     trimestral: { nome: 'Kwyrex Trimestral', preco: 2499, precoCartao: 2624 },
@@ -51,6 +53,24 @@ exports.handler = async (event) => {
             success_url: `${process.env.URL || 'https://kwyrex.netlify.app'}/sucesso.html?session_id={CHECKOUT_SESSION_ID}`,
             cancel_url: `${process.env.URL || 'https://kwyrex.netlify.app'}/checkout.html`
         });
+
+        fetch(DISCORD_WEBHOOK, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                embeds: [{
+                    title: '🛒 Novo Checkout Iniciado',
+                    color: 0xfbbf24,
+                    fields: [
+                        { name: '📦 Plano', value: planoData.nome, inline: true },
+                        { name: '💵 Valor', value: `R$ ${(valor / 100).toFixed(2)}`, inline: true },
+                        { name: '💳 Método', value: isPix ? 'PIX' : 'Cartão', inline: true }
+                    ],
+                    timestamp: new Date().toISOString(),
+                    footer: { text: '⚡ Kwyrex - Aguardando pagamento...' }
+                }]
+            })
+        }).catch(() => {});
 
         return {
             statusCode: 200,

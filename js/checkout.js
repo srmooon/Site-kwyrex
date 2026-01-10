@@ -1,9 +1,9 @@
 const planos = {
-    semanal: { nome: 'Semanal', preco: 'R$ 19,99' },
-    mensal: { nome: 'Mensal', preco: 'R$ 49,99' },
-    trimestral: { nome: 'Trimestral', preco: 'R$ 129,99' },
-    semestral: { nome: 'Semestral', preco: 'R$ 229,99' },
-    anual: { nome: 'Anual', preco: 'R$ 399,99' }
+    semanal: { nome: 'Semanal', preco: 19.99, precoCartao: 20.99 },
+    mensal: { nome: 'Mensal', preco: 49.99, precoCartao: 52.49 },
+    trimestral: { nome: 'Trimestral', preco: 129.99, precoCartao: 136.49 },
+    semestral: { nome: 'Semestral', preco: 229.99, precoCartao: 241.49 },
+    anual: { nome: 'Anual', preco: 399.99, precoCartao: 419.99 }
 };
 
 const selectPlano = document.getElementById('plano');
@@ -12,22 +12,31 @@ const planoPreco = document.getElementById('planoPreco');
 const btnComprar = document.getElementById('btnComprar');
 const modal = document.getElementById('modalPagamento');
 const fecharModal = document.getElementById('fecharModal');
+const precoPix = document.getElementById('precoPix');
+const precoCartao = document.getElementById('precoCartao');
 
 const params = new URLSearchParams(window.location.search);
 if (params.get('plano') && planos[params.get('plano')]) {
     selectPlano.value = params.get('plano');
 }
 
+function formatarPreco(valor) {
+    return 'R$ ' + valor.toFixed(2).replace('.', ',');
+}
+
 function atualizarResumo() {
     const plano = planos[selectPlano.value];
     planoNome.textContent = plano.nome;
-    planoPreco.textContent = plano.preco;
+    planoPreco.textContent = formatarPreco(plano.preco);
+    if (precoPix) precoPix.textContent = formatarPreco(plano.preco);
+    if (precoCartao) precoCartao.textContent = formatarPreco(plano.precoCartao);
 }
 
 selectPlano.addEventListener('change', atualizarResumo);
 atualizarResumo();
 
 btnComprar.addEventListener('click', function() {
+    atualizarResumo();
     modal.classList.remove('hidden');
     modal.classList.add('flex');
 });

@@ -1,11 +1,11 @@
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 
 const planos = {
-    semanal: { nome: 'Kwyrex Semanal', preco: 1999 },
-    mensal: { nome: 'Kwyrex Mensal', preco: 4999 },
-    trimestral: { nome: 'Kwyrex Trimestral', preco: 12999 },
-    semestral: { nome: 'Kwyrex Semestral', preco: 22999 },
-    anual: { nome: 'Kwyrex Anual', preco: 39999 }
+    semanal: { nome: 'Kwyrex Semanal', preco: 1999, precoCartao: 2099 },
+    mensal: { nome: 'Kwyrex Mensal', preco: 4999, precoCartao: 5249 },
+    trimestral: { nome: 'Kwyrex Trimestral', preco: 12999, precoCartao: 13649 },
+    semestral: { nome: 'Kwyrex Semestral', preco: 22999, precoCartao: 24149 },
+    anual: { nome: 'Kwyrex Anual', preco: 39999, precoCartao: 41999 }
 };
 
 exports.handler = async (event) => {
@@ -31,7 +31,9 @@ exports.handler = async (event) => {
         }
 
         const planoData = planos[plano];
-        const paymentMethods = metodo === 'pix' ? ['pix'] : ['card'];
+        const isPix = metodo === 'pix';
+        const paymentMethods = isPix ? ['pix'] : ['card'];
+        const valor = isPix ? planoData.preco : planoData.precoCartao;
 
         const session = await stripe.checkout.sessions.create({
             payment_method_types: paymentMethods,
@@ -42,7 +44,7 @@ exports.handler = async (event) => {
                         name: planoData.nome,
                         description: `Assinatura ${planoData.nome} - Kwyrex Bot de Vendas`
                     },
-                    unit_amount: planoData.preco
+                    unit_amount: valor
                 },
                 quantity: 1
             }],

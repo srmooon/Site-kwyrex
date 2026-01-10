@@ -1,9 +1,8 @@
 const planos = {
-    semanal: { nome: 'Semanal', preco: 19.99, precoCartao: 20.99 },
-    mensal: { nome: 'Mensal', preco: 49.99, precoCartao: 52.49 },
-    trimestral: { nome: 'Trimestral', preco: 129.99, precoCartao: 136.49 },
-    semestral: { nome: 'Semestral', preco: 229.99, precoCartao: 241.49 },
-    anual: { nome: 'Anual', preco: 399.99, precoCartao: 419.99 }
+    mensal: { nome: 'Mensal', preco: 9.99, precoCartao: 10.49 },
+    trimestral: { nome: 'Trimestral', preco: 24.99, precoCartao: 26.24 },
+    semestral: { nome: 'Semestral', preco: 44.99, precoCartao: 47.24 },
+    anual: { nome: 'Anual', preco: 79.99, precoCartao: 83.99 }
 };
 
 const selectPlano = document.getElementById('plano');

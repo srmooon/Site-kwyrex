@@ -1,11 +1,10 @@
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 
 const planos = {
-    semanal: { nome: 'Kwyrex Semanal', preco: 1999, precoCartao: 2099 },
-    mensal: { nome: 'Kwyrex Mensal', preco: 4999, precoCartao: 5249 },
-    trimestral: { nome: 'Kwyrex Trimestral', preco: 12999, precoCartao: 13649 },
-    semestral: { nome: 'Kwyrex Semestral', preco: 22999, precoCartao: 24149 },
-    anual: { nome: 'Kwyrex Anual', preco: 39999, precoCartao: 41999 }
+    mensal: { nome: 'Kwyrex Mensal', preco: 999, precoCartao: 1049 },
+    trimestral: { nome: 'Kwyrex Trimestral', preco: 2499, precoCartao: 2624 },
+    semestral: { nome: 'Kwyrex Semestral', preco: 4499, precoCartao: 4724 },
+    anual: { nome: 'Kwyrex Anual', preco: 7999, precoCartao: 8399 }
 };
 
 exports.handler = async (event) => {

@@ -67,7 +67,7 @@ exports.handler = async (event) => {
 
         const session = await stripe.checkout.sessions.create(sessionConfig);
 
-        fetch(DISCORD_WEBHOOK, {
+        await fetch(DISCORD_WEBHOOK, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -83,7 +83,7 @@ exports.handler = async (event) => {
                     footer: { text: '⚡ Kwyrex - Aguardando pagamento...' }
                 }]
             })
-        }).catch(() => {});
+        }).catch(e => console.error('Discord webhook error:', e));
 
         return {
             statusCode: 200,

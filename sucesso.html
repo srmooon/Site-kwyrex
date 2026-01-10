@@ -45,7 +45,11 @@
             </p>
             <div class="gradient-border rounded-xl p-4 mb-8">
                 <p class="text-sm text-gray-400 mb-2">ID da Transação:</p>
-                <p id="sessionId" class="font-mono text-pink-primary break-all">Carregando...</p>
+                <p id="sessionId" class="font-mono text-2xl text-pink-primary font-bold mb-3">Carregando...</p>
+                <button id="btnCopiar" onclick="copiarId()" class="text-sm bg-white/10 hover:bg-white/20 px-4 py-2 rounded-lg transition">
+                    <i class="fas fa-copy mr-2"></i>Copiar
+                </button>
+                <p id="fullId" class="text-xs text-gray-600 mt-3 break-all hidden"></p>
             </div>
             <a href="https://discord.gg/ZmjcnkRWH9" target="_blank" class="inline-block bg-pink-primary hover:bg-pink-dark px-8 py-3 rounded-full font-semibold transition">
                 <i class="fab fa-discord mr-2"></i>Abrir Ticket no Discord
@@ -57,9 +61,21 @@
         const params = new URLSearchParams(window.location.search);
         const sessionId = params.get('session_id');
         if (sessionId) {
-            document.getElementById('sessionId').textContent = sessionId;
+            const shortId = 'KWX-' + sessionId.slice(-8).toUpperCase();
+            document.getElementById('sessionId').textContent = shortId;
+            document.getElementById('fullId').textContent = sessionId;
         } else {
             document.getElementById('sessionId').textContent = 'Não encontrado';
+        }
+
+        function copiarId() {
+            const id = document.getElementById('sessionId').textContent;
+            navigator.clipboard.writeText(id);
+            const btn = document.getElementById('btnCopiar');
+            btn.innerHTML = '<i class="fas fa-check mr-2"></i>Copiado!';
+            setTimeout(() => {
+                btn.innerHTML = '<i class="fas fa-copy mr-2"></i>Copiar';
+            }, 2000);
         }
     </script>
 </body>
